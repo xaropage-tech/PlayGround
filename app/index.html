@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mercado Vale Verde</title>
+  <style>
+    :root{--ink:#26362d;--muted:#738078;--cream:#f5f1e8;--paper:#fffdf7;--green:#5f8068;--green2:#86a98e;--gold:#d7ad64;--line:#ded8c9;--red:#b86758}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,sans-serif;color:var(--ink);background:var(--cream);overflow:hidden}
+    button,input{font:inherit} button{cursor:pointer}
+    #app{height:100vh;display:grid;grid-template-columns:72px 1fr 330px}
+    .rail{background:#2f4938;color:#fff;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:12px;z-index:5}
+    .brand{font-family:Georgia,serif;font-size:23px;line-height:.75;text-align:center;border:1px solid #a4b6a9;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;margin-bottom:12px}.brand small{font-size:8px;display:block;margin-top:-5px}
+    .navbtn{position:relative;width:52px;height:52px;border:0;border-radius:12px;background:transparent;color:#cad9ce;display:grid;place-items:center;font-size:21px}.navbtn.active{background:#f1eddf;color:#365640}.navbtn:hover{background:#49634f}.navbtn span{position:absolute;left:64px;background:#26362d;color:white;font-size:11px;padding:6px 8px;border-radius:5px;opacity:0;pointer-events:none;white-space:nowrap}.navbtn:hover span{opacity:1}
+    .rail .bottom{margin-top:auto}.coinmini{font-size:11px;color:#e9dcbb;margin-top:8px}
+    main{position:relative;display:flex;flex-direction:column;min-width:0;background:#dfe7d7}
+    .topbar{height:82px;background:rgba(255,253,247,.96);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:12px 24px;gap:18px;z-index:4}
+    .titleblock{min-width:185px}.titleblock h1{font-family:Georgia,serif;font-size:21px;margin:0}.titleblock p{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .statrow{display:flex;gap:8px;margin-left:auto}.stat{height:55px;min-width:112px;background:#f7f5ec;border:1px solid var(--line);border-radius:9px;padding:8px 12px}.stat label{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.stat strong{display:block;font-family:Georgia,serif;font-size:17px;margin-top:5px}.stat strong em{font-family:Inter,sans-serif;font-size:10px;color:#65906f;font-style:normal}
+    .world{position:relative;flex:1;overflow:hidden;background:linear-gradient(135deg,#9dac91 0%,#b6c2a6 55%,#96a88b 100%)}
+    .world:before{content:"";position:absolute;inset:-20%;opacity:.18;background-image:linear-gradient(30deg,#6e8064 12%,transparent 12.5%,transparent 87%,#6e8064 87.5%,#6e8064),linear-gradient(150deg,#6e8064 12%,transparent 12.5%,transparent 87%,#6e8064 87.5%,#6e8064);background-size:80px 140px}
+    .map{position:absolute;width:840px;height:560px;left:50%;top:51%;transform:translate(-50%,-50%);perspective:900px}
+    .building{position:absolute;width:580px;height:400px;left:130px;top:95px;transform:rotateX(58deg) rotateZ(-45deg);background:#d6c9a5;border:16px solid #6d8063;border-radius:8px;box-shadow:28px 38px 0 rgba(72,91,63,.18),0 0 0 2px #edf0df inset;overflow:hidden}
+    .floorline{position:absolute;inset:18px;background:linear-gradient(90deg,#d8ceb2 1px,transparent 1px),linear-gradient(#d8ceb2 1px,transparent 1px);background-size:48px 48px}
+    .shelfiso{position:absolute;width:95px;height:24px;background:#ba8b58;border:4px solid #805f43;box-shadow:0 8px 0 #80634a,0 14px 0 rgba(51,61,44,.2);transform:skewY(-2deg)}
+    .shelfiso:before{content:"";position:absolute;left:8px;top:-11px;width:75px;height:9px;background:repeating-linear-gradient(90deg,#edcf72 0 7px,#bc6752 7px 12px,#77a982 12px 18px)}
+    .shelfiso .stockdots{position:absolute;inset:-3px 5px auto;height:8px;background:repeating-linear-gradient(90deg,#eecb70 0 5px,#d9b45a 5px 9px)}
+    .shelf1{left:70px;top:65px}.shelf2{left:70px;top:145px}.shelf3{left:70px;top:225px}.shelf4{left:225px;top:65px}.shelf5{left:225px;top:145px}.shelf6{left:225px;top:225px}.shelf7{left:380px;top:65px}.shelf8{left:380px;top:145px}.shelf9{left:380px;top:225px}
+    .counter{position:absolute;width:70px;height:28px;left:470px;top:315px;background:#eee4c7;border:5px solid #9d7d57;box-shadow:0 10px 0 #816849}.counter:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#a0af98;left:-26px;top:-20px}
+    .person{position:absolute;width:18px;height:18px;border-radius:50%;background:#d89a6c;border:3px solid #fff0d7;z-index:3;box-shadow:0 18px 0 -4px #607d66,0 20px 0 -3px #4d664f;transition:left 2s linear,top 2s linear}.person .badge{position:absolute;width:7px;height:7px;border-radius:50%;background:#d6b35f;left:3px;top:17px}
+    .customer{box-shadow:0 18px 0 -4px #9a7b65,0 20px 0 -3px #806653}
+    .doors{position:absolute;width:160px;height:45px;left:210px;bottom:-35px;transform:skewX(45deg);background:#9bb09a;border:5px solid #657a61}.doors:after{content:"";position:absolute;width:2px;height:35px;background:#657a61;left:75px}
+    .parcel{position:absolute;right:20px;bottom:-22px;width:48px;height:38px;background:#c5ab75;border:3px solid #8b744e;transform:rotate(6deg)}
+    .bubble{position:absolute;z-index:8;left:50%;top:20px;transform:translateX(-50%);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;box-shadow:0 5px 15px rgba(48,69,54,.12);opacity:0;transition:.25s}.bubble.show{opacity:1}
+    .speed{position:absolute;right:14px;bottom:14px;background:rgba(255,253,247,.94);border:1px solid var(--line);border-radius:8px;padding:5px;display:flex}.speed button{width:38px;height:32px;border:0;background:transparent;border-radius:6px;color:var(--muted)}.speed button.active{background:#5f8068;color:white}
+    aside{background:var(--paper);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:5}.panelhead{height:82px;border-bottom:1px solid var(--line);padding:18px 20px}.panelhead h2{font-family:Georgia,serif;font-size:18px;margin:0}.paneltabs{display:flex;margin-top:11px;gap:3px}.paneltabs button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:5px 8px;border-bottom:2px solid transparent}.paneltabs button.active{color:var(--ink);border-bottom-color:#6d9275}
+    .panelbody{padding:14px 16px;overflow:auto}.sectioncard{border:1px solid var(--line);border-radius:9px;margin-bottom:10px;background:#fffef9}.cardtop{padding:12px 12px 10px;display:flex;align-items:center}.iconbox{width:38px;height:38px;border-radius:8px;background:#edf1e8;display:grid;place-items:center;font-size:20px;margin-right:10px}.cardtop h3{font-family:Georgia,serif;font-size:14px;margin:0}.cardtop p{font-size:10px;color:var(--muted);margin:3px 0 0}.level{margin-left:auto;text-align:right;font-size:10px;color:var(--muted)}.level strong{display:block;color:var(--ink);font-size:13px}
+    .products{border-top:1px solid #eee9dc;padding:8px 10px}.productrow{height:31px;display:flex;align-items:center;font-size:11px;border-bottom:1px dashed #eee9dc}.productrow:last-child{border:0}.stockbar{width:62px;height:5px;background:#ebe7da;border-radius:5px;margin-left:auto;overflow:hidden}.stockbar i{display:block;height:100%;background:#75a17e;border-radius:5px}.addproduct{width:100%;border:1px dashed #b7c5b5;background:#f8faf5;color:#5d7a64;border-radius:7px;height:34px;margin-top:8px;font-size:11px}
+    .employee{display:flex;align-items:center;gap:9px;border-bottom:1px solid #eee9dc;padding:9px 0}.avatar{width:34px;height:34px;border-radius:50%;background:#d6b18c;display:grid;place-items:center;border:3px solid #eee8d9}.employee strong{display:block;font-size:12px}.employee span{font-size:10px;color:var(--muted)}.hire{margin-left:auto;border:0;background:#eef3e9;color:#58705f;border-radius:6px;padding:7px 8px;font-size:10px}
+    .notice{margin:8px 0 14px;padding:10px;border-radius:8px;background:#edf3e9;border-left:3px solid #78a17d;font-size:11px;line-height:1.4}
+    .modal{position:fixed;z-index:20;inset:0;background:rgba(38,54,45,.34);display:none;align-items:center;justify-content:center}.modal.open{display:flex}.dialog{width:min(440px,calc(100vw - 28px));background:var(--paper);border-radius:12px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(38,54,45,.25);padding:18px}.dialog h2{font-family:Georgia,serif;margin:0 0 12px}.shopitem{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:9px;margin:7px 0}.shopitem .icon{font-size:22px;width:42px}.shopitem strong{font-size:12px}.shopitem small{display:block;color:var(--muted);margin-top:3px}.shopitem button{margin-left:auto;border:0;background:#66866d;color:white;border-radius:7px;padding:8px 10px;font-size:10px}.close{float:right;border:0;background:#edf0e8;border-radius:50%;width:28px;height:28px}
+    @media(max-width:900px){#app{grid-template-columns:58px 1fr 280px}.rail{padding-inline:3px}.navbtn{width:46px}.statrow .stat:nth-child(2){display:none}.map{transform:translate(-50%,-50%) scale(.78)}.topbar{padding:10px 12px}.stat{min-width:92px}.titleblock{min-width:150px}}
+    @media(max-width:680px){body{overflow:hidden}#app{grid-template-columns:52px 1fr}aside{position:fixed;right:0;top:82px;bottom:0;width:min(300px,82vw);transform:translateX(100%);transition:.25s}.aside-open aside{transform:translateX(0)}.topbar{height:72px}.rail{padding-top:10px}.topbar .statrow{gap:4px}.stat:nth-child(3){display:none}.map{transform:translate(-54%,-50%) scale(.58)}.panelhead{height:72px}.world{touch-action:none}.mobile-panel{display:grid!important}}
+    .mobile-panel{display:none;position:absolute;right:12px;top:12px;width:42px;height:42px;border:0;border-radius:9px;background:#fffdf7;color:#5f8068;z-index:10}
+  </style>
+</head>
+<body>
+<div id="app">
+  <nav class="rail">
+    <div class="brand">V<small>verde</small></div>
+    <button class="navbtn active" data-view="store">🏪<span>Mercado</span></button>
+    <button class="navbtn" data-view="staff">👥<span>Funcionários</span></button>
+    <button class="navbtn" data-view="build">🧱<span>Construir</span></button>
+    <button class="navbtn" data-view="shop">🛒<span>Fornecedores</span></button>
+    <div class="bottom"><button class="navbtn" id="pause">Ⅱ<span>Pausar</span></button><div class="coinmini">dia <b id="dayRail">1</b></div></div>
+  </nav>
+  <main>
+    <header class="topbar">
+      <div class="titleblock"><h1 id="marketName">Mercado Vale Verde</h1><p><span id="reputation">⭐ 4.2</span> · Bairro das Palmeiras</p></div>
+      <div class="statrow">
+        <div class="stat"><label>Caixa</label><strong>R$ <span id="money">1.850</span></strong></div>
+        <div class="stat"><label>Vendas hoje</label><strong>R$ <span id="sales">0</span> <em id="salesTrend">+0%</em></strong></div>
+        <div class="stat"><label>Clientes</label><strong><span id="customers">18</span> <em>satisfeitos</em></strong></div>
+      </div>
+    </header>
+    <section class="world" id="world">
+      <button class="mobile-panel" id="mobilePanel">☰</button>
+      <div class="bubble" id="bubble">Estoque baixo na padaria</div>
+      <div class="map" id="map">
+        <div class="building" id="building"><div class="floorline"></div><div class="shelfiso shelf1"><i class="stockdots"></i></div><div class="shelfiso shelf2"><i class="stockdots"></i></div><div class="shelfiso shelf3"><i class="stockdots"></i></div><div class="shelfiso shelf4"></div><div class="shelfiso shelf5"></div><div class="shelfiso shelf6"></div><div class="shelfiso shelf7"></div><div class="shelfiso shelf8"></div><div class="shelfiso shelf9"></div><div class="counter"></div><div class="doors"></div><div class="parcel"></div></div>
+      </div>
+      <div class="speed"><button data-speed="0">Ⅱ</button><button class="active" data-speed="1">1×</button><button data-speed="2">2×</button></div>
+    </section>
+  </main>
+  <aside id="aside"><div class="panelhead"><h2 id="panelTitle">Visão geral</h2><div class="paneltabs"><button class="active" data-tab="sections">Seções</button><button data-tab="staff">Equipe</button><button data-tab="economy">Finanças</button></div></div><div class="panelbody" id="panelBody"></div></aside>
+</div>
+<div class="modal" id="modal"><div class="dialog" id="dialog"></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={money:1850,sales:0,customers:18,reputation:4.2,day:1,paused:false,speed:1,stock:{},sections:{alimentos:true,padaria:false,bebidas:false,higiene:false},staff:[{name:'João Silva',role:'Caixa',avatar:'JS'}]};
+const products={alimentos:[['Arroz 5kg',68,'🍚'],['Feijão 1kg',80,'🫘'],['Macarrão',55,'🍝']],padaria:[['Pão francês',76,'🥖'],['Bolo',42,'🍰']],bebidas:[['Suco natural',64,'🧃'],['Refrigerante',58,'🥤']],higiene:[['Sabão',70,'🧼'],['Shampoo',45,'🧴']]};
+Object.entries(products).forEach(([s,arr])=>arr.forEach(p=>state.stock[p[0]]=p[1]));
+function fmt(n){return n.toLocaleString('pt-BR')}
+function renderStats(){ $('#money').textContent=fmt(state.money);$('#sales').textContent=fmt(state.sales);$('#customers').textContent=state.customers;$('#reputation').textContent='⭐ '+state.reputation.toFixed(1);$('#dayRail').textContent=state.day }
+function sectionsHTML(){let h='<div class="notice">Novas seções aumentam o fluxo de clientes, mas exigem reposição e equipe.</div>';const meta={alimentos:['🍎','Alimentos','Essenciais e mantimentos','Iniciante'],padaria:['🥐','Padaria','Pães e confeitaria','Nível 2'],bebidas:['🥤','Bebidas','Sucos e refrescos','Nível 3'],higiene:['🧴','Higiene','Cuidados pessoais','Nível 4']};Object.entries(state.sections).forEach(([key,owned])=>{const m=meta[key];h+=`<div class="sectioncard"><div class="cardtop"><div class="iconbox">${m[0]}</div><div><h3>${m[1]}</h3><p>${m[2]}</p></div><div class="level"><small>${owned?'Seção':'Próxima seção'}</small><strong>${owned?'Lv. '+(key==='alimentos'?1:2):m[3]}</strong></div></div>`;if(owned){h+='<div class="products">';products[key].forEach(p=>h+=`<div class="productrow"><span>${p[2]} ${p[0]}</span><div class="stockbar"><i style="width:${state.stock[p[0]]}%"></i></div></div>`);h+=`<button class="addproduct" data-add="${key}">＋ Repor produtos</button></div>`}else h+=`<div class="products"><button class="addproduct" data-buysection="${key}">Expandir — R$ ${key==='padaria'?900:key==='bebidas'?1400:1800}</button></div>`;h+='</div>'});return h}
+function staffHTML(){let h='<div class="notice">Funcionários atendem clientes e evitam vendas perdidas. Cada um custa R$ 180 por dia.</div>';state.staff.forEach(s=>h+=`<div class="employee"><div class="avatar">${s.avatar}</div><div><strong>${s.name}</strong><span>${s.role}</span></div><div class="hire">Ativo</div></div>`);h+=`<button class="addproduct" id="hireBtn">＋ Contratar funcionário — R$ 650</button>`;return h}
+function economyHTML(){const cost=180*state.staff.length;return `<div class="notice">Resumo financeiro do dia ${state.day}.</div><div class="sectioncard"><div class="cardtop"><div class="iconbox">📈</div><div><h3>Receita diária</h3><p>Vendas no caixa</p></div><div class="level"><strong>R$ ${fmt(state.sales)}</strong></div></div></div><div class="sectioncard"><div class="cardtop"><div class="iconbox">👥</div><div><h3>Folha de pagamento</h3><p>${state.staff.length} funcionário(s)</p></div><div class="level"><strong>- R$ ${fmt(cost)}</strong></div></div></div>`}
+function renderPanel(){const tab=$('.paneltabs button.active')?.dataset.tab||'sections';$('#panelTitle').textContent=tab==='sections'?'Visão geral':tab==='staff'?'Equipe':'Finanças';$('#panelBody').innerHTML=tab==='sections'?sectionsHTML():tab==='staff'?staffHTML():economyHTML();bindPanel()}
+function bindPanel(){ $$('[data-buysection]').forEach(b=>b.onclick=()=>buySection(b.dataset.buysection)); $$('[data-add]').forEach(b=>b.onclick=()=>replenish(b.dataset.add)); const hire=$('#hireBtn');if(hire)hire.onclick=hireWorker }
+function buySection(key){const cost={padaria:900,bebidas:1400,higiene:1800}[key];if(state.money>=cost){state.money-=cost;state.sections[key]=true;state.customers+=6;state.reputation=Math.min(5,state.reputation+.1);renderStats();renderPanel();toast(`${({padaria:'Padaria',bebidas:'Bebidas',higiene:'Higiene'})[key]} adicionada!`)}else toast('Caixa insuficiente')}
+function replenish(key){let cost=Object.values(products[key]).length*35;if(state.money>=cost){state.money-=cost;products[key].forEach(p=>state.stock[p[0]]=100);renderStats();renderPanel();toast('Produtos repostos')}else toast('Caixa insuficiente')}
+function hireWorker(){if(state.money>=650){state.money-=650;state.staff.push({name:['Ana Costa','Pedro Lima','Marina Alves'][state.staff.length-1]||'Lucas Rocha',role:'Repositor',avatar:'AR'});renderStats();renderPanel();toast('Novo funcionário contratado')}else toast('Caixa insuficiente')}
+function toast(text){const b=$('#bubble');b.textContent=text;b.classList.add('show');setTimeout(()=>b.classList.remove('show'),2200)}
+function spawnPeople(){const map=$('#map');for(let i=0;i<18;i++){const p=document.createElement('div');p.className='person '+(i%3?'customer':'');p.style.left=(220+Math.random()*350)+'px';p.style.top=(180+Math.random()*190)+'px';if(i%3===0)p.innerHTML='<i class="badge"></i>';map.appendChild(p)} }
+function movePeople(){ $$('.person').forEach(p=>{p.style.left=(210+Math.random()*390)+'px';p.style.top=(180+Math.random()*220)+'px'}) }
+spawnPeople();setInterval(movePeople,2500);
+$$('.paneltabs button').forEach(b=>b.onclick=()=>{$$('.paneltabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderPanel()});
+$$('.navbtn[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;if(v==='staff'){ $$('.paneltabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='staff'));renderPanel(); }else if(v==='build'||v==='shop'){ $$('.paneltabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='sections'));renderPanel();openShop(v==='build');}else{$('.aside').scrollTop=0}});
+$$('.speed button').forEach(b=>b.onclick=()=>{$$('.speed button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.speed=+b.dataset.speed});
+$('#pause').onclick=()=>{state.paused=!state.paused;$('#pause').textContent=state.paused?'▶':'Ⅱ';toast(state.paused?'Jogo pausado':'Jogo retomado')};
+$('#mobilePanel').onclick=()=>$('#app').classList.toggle('aside-open');
+function openShop(build){const dialog=$('#dialog');dialog.innerHTML=`<button class="close" onclick="closeModal()">×</button><h2>${build?'Nova construção':'Fornecedor da semana'}</h2>`+(build?`<div class="shopitem"><div class="icon">🥐</div><div><strong>Setor de Padaria</strong><small>R$ 900 · 6 novos produtos/turno</small></div><button onclick="buyFromModal('padaria')">Comprar</button></div><div class="shopitem"><div class="icon">🥤</div><div><strong>Setor de Bebidas</strong><small>R$ 1.400 · maior fluxo de clientes</small></div><button onclick="buyFromModal('bebidas')">Comprar</button></div>`:`<div class="shopitem"><div class="icon">📦</div><div><strong>Pacote básico</strong><small>Armazém local · R$ 280</small></div><button onclick="buySupplier(280)">Comprar</button></div><div class="shopitem"><div class="icon">🌾</div><div><strong>Fornecedor regional</strong><small>Qualidade alta · R$ 520</small></div><button onclick="buySupplier(520)">Comprar</button></div>`);$('#modal').classList.add('open')}
+window.closeModal=()=>$('#modal').classList.remove('open');window.buyFromModal=k=>{closeModal();buySection(k)};window.buySupplier=c=>{if(state.money>=c){state.money-=c;Object.keys(state.stock).forEach(k=>state.stock[k]=100);renderStats();renderPanel();closeModal();toast('Mercadoria entregue')}else toast('Caixa insuficiente')};
+setInterval(()=>{if(state.paused||state.speed===0)return;const rate=state.speed;state.customers=Math.max(10,Math.floor(18+(Object.keys(state.sections).filter(k=>state.sections[k]).length-1)*5+Math.random()*8));const sale=(4+Math.floor(Math.random()*7))*state.staff.length*rate;state.sales+=sale;state.money+=sale*2;Object.keys(state.stock).forEach(k=>state.stock[k]=Math.max(18,state.stock[k]-Math.floor(Math.random()*3)*rate));renderStats();if(Math.random()<.18){const items=["Fila tranquila no caixa","Nova entrega chegando","Clientes procurando pães","Estoque em boa situação","Ambiente ficou mais cheio"];toast(items[Math.floor(Math.random()*items.length)])}},3000);
+setInterval(()=>{if(!state.paused&&state.speed){state.day++;state.sales=0;renderStats();toast(`Dia ${state.day} começou`)}},60000);
+renderStats();renderPanel();
+</script>
+</body>
+</html>
